@@ -1,0 +1,26 @@
+{
+  "name": "@freecash/fraud-worker",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "tsc",
+    "dev": "dotenv -e ../../.env -- ts-node src/main.ts",
+    "start": "dotenv -e ../../.env -- node dist/main.js"
+  },
+  "dependencies": {
+    "@freecash/common": "workspace:*",
+    "@freecash/database": "workspace:*",
+    "@freecash/events": "workspace:*",
+    "@freecash/fraud": "workspace:*",
+    "@nestjs/common": "^10.3.0",
+    "@nestjs/config": "^3.2.0",
+    "@nestjs/core": "^10.3.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.1"
+  },
+  "devDependencies": {
+    "dotenv-cli": "^7.4.2",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.4.5"
+  }
+}

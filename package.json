@@ -1,0 +1,30 @@
+{
+  "name": "freecash-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Freecash Reward Platform v2 - Monorepo",
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev --parallel",
+    "dev:api": "turbo run dev --filter=@freecash/api",
+    "dev:web": "turbo run dev --filter=@freecash/web",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "test:unit": "turbo run test:unit",
+    "db:generate": "pnpm --filter @freecash/database db:generate",
+    "db:migrate": "pnpm --filter @freecash/database db:migrate",
+    "db:push": "pnpm --filter @freecash/database db:push",
+    "db:seed": "pnpm --filter @freecash/database db:seed",
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "turbo": "^2.0.0",
+    "typescript": "^5.4.5"
+  },
+  "packageManager": "pnpm@9.0.0",
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "@freecash/database",
+  "version": "1.0.0",
+  "private": true,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "db:generate": "dotenv -e ../.env -- prisma generate --schema=./schema.prisma",
+    "db:migrate": "dotenv -e ../.env -- prisma migrate dev --schema=./schema.prisma",
+    "db:push": "dotenv -e ../.env -- prisma db push --schema=./schema.prisma",
+    "db:seed": "dotenv -e ../.env -- ts-node src/seed.ts"
+  },
+  "dependencies": {
+    "@nestjs/common": "^10.3.0",
+    "@prisma/client": "^5.14.0",
+    "bcrypt": "^5.1.1"
+  },
+  "devDependencies": {
+    "@types/bcrypt": "^5.0.2",
+    "dotenv-cli": "^7.4.2",
+    "prisma": "^5.14.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.4.5"
+  }
+}

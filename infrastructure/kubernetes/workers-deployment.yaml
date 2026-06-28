@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fraud-worker
+  namespace: production
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: fraud-worker
+  template:
+    metadata:
+      labels:
+        app: fraud-worker
+    spec:
+      containers:
+        - name: fraud-worker
+          image: freecash/fraud-worker:latest
+          envFrom:
+            - secretRef:
+                name: freecash-secrets
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reward-worker
+  namespace: production
+spec:
+  replicas: 5
+  selector:
+    matchLabels:
+      app: reward-worker
+  template:
+    metadata:
+      labels:
+        app: reward-worker
+    spec:
+      containers:
+        - name: reward-worker
+          image: freecash/reward-worker:latest
+          envFrom:
+            - secretRef:
+                name: freecash-secrets
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notification-worker
+  namespace: production
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: notification-worker
+  template:
+    metadata:
+      labels:
+        app: notification-worker
+    spec:
+      containers:
+        - name: notification-worker
+          image: freecash/notification-worker:latest
+          envFrom:
+            - secretRef:
+                name: freecash-secrets

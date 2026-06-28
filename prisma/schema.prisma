@@ -1,0 +1,201 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("postgresql://freecash:freecash@localhost:5432/freecash?schema=public")
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  BANNED
+  PENDING
+}
+
+enum Role {
+  USER
+  ADVERTISER
+  MODERATOR
+  SUPPORT
+  ADMIN
+}
+
+enum TransactionType {
+  REWARD
+  WITHDRAWAL
+  ADJUSTMENT
+  BONUS
+  REFUND
+}
+
+enum OfferStatus {
+  STARTED
+  COMPLETED
+  FAILED
+  FRAUD_REJECTED
+  EXPIRED
+}
+
+enum WithdrawalStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum FraudDecision {
+  APPROVED
+  REJECTED
+  REVIEW
+}
+
+model User {
+  id           String     @id @default(uuid())
+  email        String     @unique
+  username     String     @unique
+  passwordHash String     @map("password_hash")
+  country      String
+  role         Role       @default(USER)
+  status       UserStatus @default(ACTIVE)
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+
+  rewards       Reward[]
+  withdrawals   Withdrawal[]
+  transactions  Transaction[]
+  offerSessions OfferSession[]
+  refreshTokens RefreshToken[]
+  fraudChecks   FraudCheck[]
+
+  @@index([email])
+  @@index([username])
+  @@map("users")
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  token     String   @unique
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}
+
+model Offer {
+  id           String   @id @default(uuid())
+  advertiserId String   @map("advertiser_id")
+  title        String
+  description  String?
+  reward       Decimal  @db.Decimal(12, 2)
+  payout       Decimal  @db.Decimal(12, 2)
+  countryCodes String[] @map("country_codes")
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  sessions OfferSession[]
+  rewards  Reward[]
+
+  @@index([active])
+  @@index([advertiserId])
+  @@map("offers")
+}
+
+model OfferSession {
+  id         String      @id @default(uuid())
+  userId     String      @map("user_id")
+  offerId    String      @map("offer_id")
+  trackingId String      @unique @map("tracking_id")
+  status     OfferStatus @default(STARTED)
+  startedAt  DateTime    @default(now()) @map("started_at")
+  completedAt DateTime?  @map("completed_at")
+
+  user  User  @relation(fields: [userId], references: [id])
+  offer Offer @relation(fields: [offerId], references: [id])
+
+  @@index([userId])
+  @@index([offerId])
+  @@index([trackingId])
+  @@map("offer_sessions")
+}
+
+model Reward {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  offerId   String   @map("offer_id")
+  amount    Decimal  @db.Decimal(12, 2)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user  User  @relation(fields: [userId], references: [id])
+  offer Offer @relation(fields: [offerId], references: [id])
+
+  @@index([userId])
+  @@index([offerId])
+  @@map("rewards")
+}
+
+model Transaction {
+  id          String          @id @default(uuid())
+  userId      String          @map("user_id")
+  amount      Decimal         @db.Decimal(12, 2)
+  type        TransactionType
+  referenceId String?         @map("reference_id")
+  description String?
+  createdAt   DateTime        @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, createdAt])
+  @@index([type])
+  @@map("transactions")
+}
+
+model Withdrawal {
+  id        String           @id @default(uuid())
+  userId    String           @map("user_id")
+  amount    Decimal          @db.Decimal(12, 2)
+  method    String
+  status    WithdrawalStatus @default(PENDING)
+  createdAt DateTime         @default(now()) @map("created_at")
+  updatedAt DateTime         @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([status])
+  @@map("withdrawals")
+}
+
+model FraudCheck {
+  id        String        @id @default(uuid())
+  userId    String        @map("user_id")
+  offerId   String?       @map("offer_id")
+  score     Int           @default(0)
+  decision  FraudDecision @default(REVIEW)
+  signals   Json          @default("{}")
+  createdAt DateTime      @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([createdAt])
+  @@map("fraud_checks")
+}
+
+model Event {
+  id        String   @id @default(uuid())
+  type      String
+  payload   Json
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@index([type])
+  @@map("events")
+}

@@ -1,0 +1,21 @@
+{
+  "name": "@freecash/events",
+  "version": "1.0.0",
+  "private": true,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc"
+  },
+  "dependencies": {
+    "@freecash/common": "workspace:*",
+    "@nestjs/common": "^10.3.0",
+    "amqplib": "^0.10.4",
+    "uuid": "^9.0.1"
+  },
+  "devDependencies": {
+    "@types/amqplib": "^0.10.5",
+    "@types/uuid": "^9.0.8",
+    "typescript": "^5.4.5"
+  }
+}

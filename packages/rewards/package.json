@@ -1,0 +1,21 @@
+{
+  "name": "@freecash/rewards",
+  "version": "1.0.0",
+  "private": true,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc"
+  },
+  "dependencies": {
+    "@freecash/common": "workspace:*",
+    "@freecash/database": "workspace:*",
+    "@freecash/events": "workspace:*",
+    "@freecash/wallet": "workspace:*",
+    "@nestjs/common": "^10.3.0",
+    "ioredis": "^5.4.1"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.5"
+  }
+}
